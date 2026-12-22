@@ -36,7 +36,6 @@ if(FFMPEG_MINIMAL)
             --disable-debug
             --disable-network
             --disable-avdevice
-            --disable-postproc
             --disable-autodetect
             --enable-decoder=h264,hevc,mpeg4,mpeg2video,mpeg1video,vc1,wmv3,vp8,vp9,av1,mjpeg,png,webp,gif,rawvideo
             --enable-decoder=aac,aac_latm,mp3,mp2,ac3,eac3,flac,alac,opus,vorbis,wmav1,wmav2,wmapro,pcm_s16le,pcm_s24le,pcm_f32le,pcm_f64le,pcm_alaw,pcm_mulaw
