@@ -62,7 +62,9 @@ jobs:
 
       - name: Building minimal mpv
         run: |
-          ninja -C build_${{ env.builddir }} update
+          # 注意：不跑 `ninja update`。--fresh 全新 clone 源码已是最新，
+          # 而 force-update 的并行 git fetch 会争抢共享 .git/index.lock
+          # 导致偶发 fatal 失败（shinchiro 原版靠 cache 规避）。
           ninja -C build_${{ env.builddir }} mpv
 
       - name: Collecting minimal mpv artifacts
