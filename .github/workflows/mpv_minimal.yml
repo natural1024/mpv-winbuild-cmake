@@ -1,0 +1,104 @@
+name: mpv minimal (LUMEN B+)
+
+defaults:
+  run:
+    shell: bash
+
+on:
+  workflow_dispatch:
+    inputs:
+      bit:
+        description: 'Target architecture'
+        required: false
+        default: 'x86_64'
+        type: choice
+        options:
+          - x86_64
+          - x86_64_v3
+
+jobs:
+  build_mpv_minimal:
+    name: Building minimal mpv
+    runs-on: ubuntu-latest
+    env:
+      BIT: ${{ github.event.inputs.bit || 'x86_64' }}
+    container:
+      image: docker://ghcr.io/shinchiro/archlinux:latest
+    steps:
+      - name: Init variable
+        run: |
+          if [[ $BIT == "x86_64" ]]; then
+            echo "arch=x86_64" >> $GITHUB_ENV
+            echo "builddir=x86_64" >> $GITHUB_ENV
+          elif [[ $BIT == "x86_64_v3" ]]; then
+            echo "arch=x86_64" >> $GITHUB_ENV
+            echo "gcc_arch=-DGCC_ARCH=x86-64-v3" >> $GITHUB_ENV
+            echo "x86_64_level=-v3" >> $GITHUB_ENV
+            echo "builddir=x86_64_v3" >> $GITHUB_ENV
+          fi
+
+      - name: Setup git config
+        run: |
+          git config --global user.name "github-actions"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config --global --add safe.directory $PWD
+
+      - uses: actions/checkout@main
+        with:
+          ref: master
+
+      - name: Downloading source
+        run: |
+          cmake -DTARGET_ARCH=${{ env.arch }}-w64-mingw32 ${{ env.gcc_arch }} \
+                -DFFMPEG_MINIMAL=ON -DMPV_MINIMAL=ON \
+                -DSINGLE_SOURCE_LOCATION=$PWD/src_packages \
+                -DRUSTUP_LOCATION=$PWD/clang_root/install_rustup \
+                -DENABLE_CCACHE=ON --fresh -G Ninja -B build_${{ env.builddir }} -S $PWD
+          ninja -C build_${{ env.builddir }} download || true
+
+      - name: Building toolchain
+        run: |
+          if [[ ! -f "build_${{ env.builddir }}/install/bin/cross-gcc" ]]; then ninja -C build_${{ env.builddir }} gcc && rm -rf build_${{ env.builddir }}/toolchain; fi
+
+      - name: Building minimal mpv
+        run: |
+          ninja -C build_${{ env.builddir }} update
+          ninja -C build_${{ env.builddir }} mpv
+
+      - name: Collecting minimal mpv artifacts
+        run: |
+          mkdir -p release_${{ env.builddir }}
+          # 精简产物目录：mpv-minimal-<arch>[-v3]-<date>
+          find build_${{ env.builddir }} -maxdepth 1 -type d -name "mpv-minimal-*" -exec cp -r {} release_${{ env.builddir }}/ \;
+
+      - name: Packaging minimal mpv
+        run: |
+          # 下载 d3dcompiler_43.dll（mpv D3D11 渲染运行时依赖）
+          curl -sL -o d3dcompiler.7z https://github.com/shinchiro/mpv-packaging/raw/master/d3dcompiler_43_10.0.18362.1.7z
+          7z x -y d3dcompiler.7z
+          cd release_${{ env.builddir }}
+          for dir in mpv-minimal-*; do
+            if [ -d "$dir" ]; then
+              cp -f ../d3dcompiler_43.dll "$dir"/ 2>/dev/null || cp -f ../x86_64/d3dcompiler_43.dll "$dir"/ 2>/dev/null || true
+              7z a -m0=lzma2 -mx=9 -ms=on "$dir.7z" "$dir"/* -x!*.7z
+              echo "=== 打包完成：$dir.7z ==="
+              du -h "$dir.7z"
+              echo "--- 解压后 mpv.exe 体积（关键指标）---"
+              du -h "$dir/mpv.exe"
+            fi
+          done
+
+      - name: Uploading minimal mpv build
+        uses: actions/upload-artifact@master
+        with:
+          name: mpv-minimal-${{ env.builddir }}
+          path: release_${{ env.builddir }}/mpv-minimal-*.7z
+
+      - name: Uploading logs
+        uses: actions/upload-artifact@master
+        if: always()
+        with:
+          name: mpv-minimal-${{ env.builddir }}-logs
+          path: |
+            build_${{ env.builddir }}/**/*.log
+          retention-days: 3
