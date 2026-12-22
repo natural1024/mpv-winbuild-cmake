@@ -63,8 +63,11 @@ if(FFMPEG_MINIMAL)
             --enable-openssl
             --enable-d3d11va
             --enable-hwaccel=h264_d3d11va,hevc_d3d11va,vp9_d3d11va,av1_d3d11va
-            --extra-cflags='-Os -ffunction-sections -fdata-sections -Wno-error=int-conversion'
-            --extra-ldflags='-Wl,--gc-sections'
+            --extra-cflags=-Os
+            --extra-cflags=-ffunction-sections
+            --extra-cflags=-fdata-sections
+            --extra-cflags=-Wno-error=int-conversion
+            --extra-ldflags=-Wl,--gc-sections
         BUILD_COMMAND ${MAKE}
         INSTALL_COMMAND ${MAKE} install
         LOG_DOWNLOAD 1 LOG_UPDATE 1 LOG_CONFIGURE 1 LOG_BUILD 1 LOG_INSTALL 1

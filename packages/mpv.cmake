@@ -50,7 +50,10 @@ if(MPV_MINIMAL)
             -Dvulkan=enabled
             ${mpv_gl}
             -Dlibcurl=enabled
-            -Dc_args='-Os -ffunction-sections -fdata-sections -Wno-error=int-conversion'
+            -Dc_args=-Os
+            -Dc_args=-ffunction-sections
+            -Dc_args=-fdata-sections
+            -Dc_args=-Wno-error=int-conversion
         BUILD_COMMAND ${EXEC} LTO_JOB=1 ninja -C <BINARY_DIR>
         INSTALL_COMMAND ""
         LOG_DOWNLOAD 1 LOG_UPDATE 1 LOG_CONFIGURE 1 LOG_BUILD 1 LOG_INSTALL 1
