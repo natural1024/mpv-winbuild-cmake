@@ -46,6 +46,8 @@ if(MPV_MINIMAL)
             -Dspirv-cross=enabled
             -Dshaderc=enabled
             -Dvulkan=disabled
+            -Dd3d11=enabled
+            -Dd3d-hwaccel=enabled
             ${mpv_gl}
             -Dlibcurl=enabled
             -Dc_args=-Os
