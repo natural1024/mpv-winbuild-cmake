@@ -5,7 +5,6 @@
 if(MPV_MINIMAL)
     ExternalProject_Add(curl
         DEPENDS
-            brotli
             libpsl
             openssl
             zlib
@@ -28,7 +27,7 @@ if(MPV_MINIMAL)
             -DBUILD_EXAMPLES=OFF
             -DBUILD_MISC_DOCS=OFF
             -DCURL_CA_NATIVE=ON
-            -DCURL_BROTLI=ON
+            -DCURL_BROTLI=OFF
             -DCURL_USE_LIBPSL=ON
             -DCURL_USE_LIBSSH=OFF
             -DCURL_USE_LIBSSH2=OFF
@@ -50,7 +49,7 @@ if(MPV_MINIMAL)
             -DUSE_PROXY_HTTP3=OFF
             -DCURL_USE_PKGCONFIG=ON
             -DCMAKE_DISABLE_FIND_PACKAGE_Perl=ON
-            "-DCMAKE_C_FLAGS='-lz -lbrotlienc -lbrotlidec -lbrotlicommon -lzstd -lcrypt32 -lsecur32'"
+            "-DCMAKE_C_FLAGS='-lz -lzstd -lcrypt32 -lsecur32'"
         BUILD_COMMAND ${EXEC} ninja -C <BINARY_DIR>
         INSTALL_COMMAND ${EXEC} ninja -C <BINARY_DIR> install
         LOG_DOWNLOAD 1 LOG_UPDATE 1 LOG_CONFIGURE 1 LOG_BUILD 1 LOG_INSTALL 1
