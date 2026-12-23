@@ -13,10 +13,7 @@ if(MPV_MINIMAL)
             libiconv
             libjpeg
             libpng
-            vulkan
-            shaderc
             libplacebo
-            spirv-cross
             libsdl2
             curl
         GIT_REPOSITORY https://github.com/mpv-player/mpv.git
@@ -47,7 +44,8 @@ if(MPV_MINIMAL)
             -Dsdl2-gamepad=enabled
             -Dlcms2=enabled
             -Dspirv-cross=enabled
-            -Dvulkan=enabled
+            -Dshaderc=enabled
+            -Dvulkan=disabled
             ${mpv_gl}
             -Dlibcurl=enabled
             -Dc_args=-Os
